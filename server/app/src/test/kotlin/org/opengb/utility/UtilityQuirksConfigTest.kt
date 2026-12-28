@@ -67,6 +67,21 @@ val UtilityQuirksConfigTest by testSuite {
     assert(on == listOf("burlington_hydro")) { "$on" }
   }
 
+  test("duplicateIntervalLengths defaults off and adds only its own client quirk") {
+    assert(!loadHocon<QuirksHolder>("{}").quirks.duplicateIntervalLengths)
+    val quirks = loadHocon<QuirksHolder>("quirks: { duplicateIntervalLengths: true }").quirks
+    assert(quirks.clientQuirks == listOf(CLIENT_QUIRK_DUPLICATE_INTERVAL_LENGTHS)) { "got ${quirks.clientQuirks}" }
+  }
+
+  // Louisville Gas and Electric is a brand of this profile, so it's covered by the same setting.
+  test("the packaged utilities.conf marks duplicate interval lengths for LG&E and KU only") {
+    val utilities = ConfigFactory.parseResources("utilities.conf").getConfigList("utilities")
+    val path = "quirks.duplicateIntervalLengths"
+    val on = utilities.filter { it.hasPath(path) && it.getBoolean(path) }
+    assert(on.map { it.getString("id") } == listOf("kentucky_utilities")) { "$on" }
+    assert(on.single().getConfigList("brands").map { it.getString("id") } == listOf("louisville_ge")) { "$on" }
+  }
+
   test("the packaged utilities.conf scales interval cost in thousandths for Alectra only") {
     val utilities = ConfigFactory.parseResources("utilities.conf").getConfigList("utilities")
     val path = "quirks.intervalCostInThousandths"

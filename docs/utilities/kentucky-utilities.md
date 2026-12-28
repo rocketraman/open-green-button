@@ -16,6 +16,9 @@ Not checked by utility.
 
 - **Client secret never expires** (`client_secret_expires_at = 0`) — no rotation to track.
 - Refresh token request requires a scope -- an omitted scope causes an `invalid_scope` failure.
+- **Usage is published twice.** LG&E sends the same consumption as a 15-minute and as an hourly series on one usage point (confirmed on LG&E accounts; KU not checked).
+  The `duplicateIntervalLengths` quirk tells the Home Assistant integration to use one of them per hour instead of adding them.
+  See https://github.com/rocketraman/open-green-button-homeassistant/issues/47.
 
 ## Customer onboarding (non-obvious)
 

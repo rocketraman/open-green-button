@@ -234,6 +234,14 @@ data class UtilityQuirks(
    * marks those months; only the H.S.T. line, 13% of the electricity charges alone, gives it away.
    */
   val summaryCostFromItemizedCharges: Boolean = false,
+  /**
+   * The custodian publishes one meter's consumption as two series of different interval length,
+   * 15-minute and hourly, so adding the series of a flow direction together doubles its usage. LG&E
+   * does this (open-green-button-homeassistant issues/47). The client uses one length per hour: the
+   * finest that covers the hour. Nothing in the feed marks the second series as a repeat, and two
+   * channels metered at different lengths would look the same, so this has to be named per utility.
+   */
+  val duplicateIntervalLengths: Boolean = false,
 ) {
   /** Quirks the HA client has to apply itself (it parses the ESPI), as `OpenGB-Quirks` tokens. */
   val clientQuirks: List<String>
@@ -244,6 +252,7 @@ data class UtilityQuirks(
         CLIENT_QUIRK_INTERVAL_COST_IN_THOUSANDTHS.takeIf { intervalCostInThousandths },
         CLIENT_QUIRK_ENBRIDGE_METER_READS.takeIf { enbridgeMeterReads },
         CLIENT_QUIRK_SUMMARY_COST_FROM_ITEMIZED_CHARGES.takeIf { summaryCostFromItemizedCharges },
+        CLIENT_QUIRK_DUPLICATE_INTERVAL_LENGTHS.takeIf { duplicateIntervalLengths },
       )
 }
 
@@ -261,6 +270,9 @@ const val CLIENT_QUIRK_ENBRIDGE_METER_READS: String = "enbridgeMeterReads"
 
 /** `OpenGB-Quirks` token for [UtilityQuirks.summaryCostFromItemizedCharges]. */
 const val CLIENT_QUIRK_SUMMARY_COST_FROM_ITEMIZED_CHARGES: String = "summaryCostFromItemizedCharges"
+
+/** `OpenGB-Quirks` token for [UtilityQuirks.duplicateIntervalLengths]. */
+const val CLIENT_QUIRK_DUPLICATE_INTERVAL_LENGTHS: String = "duplicateIntervalLengths"
 
 /** Wire format for ESPI date-filter values. See [UtilityQuirks.dateFilterFormat]. */
 enum class DateFilterFormat {
